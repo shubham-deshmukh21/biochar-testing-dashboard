@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Biochar Certification Testing Dashboard — Puro · Rainbow · Isometric</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#f4f6f5;
+  --surface:#ffffff;
+  --ink:#1a2e1f;
+  --ink-2:#3d5444;
+  --muted:#6b7e72;
+  --line:#d9e0db;
+  --line-2:#eaeeea;
+  --accent:#1a5c38;
+  --accent-2:#2e7d4f;
+  --accent-soft:#e8f5e9;
+  --gold:#b78a1a;
+  --gold-soft:#fff8e1;
+  --blue:#0f5e8e;
+  --blue-soft:#e3f0f8;
+  --red:#9a3324;
+  --red-soft:#fbe9e7;
+  --shadow:0 1px 2px rgba(20,40,30,.04),0 4px 12px rgba(20,40,30,.05);
+  --shadow-2:0 2px 6px rgba(20,40,30,.06),0 10px 28px rgba(20,40,30,.08);
+  --radius:14px;
+  --radius-sm:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,system-ui,sans-serif;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ─── Header ─── */
+.topbar{background:linear-gradient(135deg,#1a5c38 0%,#2e7d4f 100%);color:#fff;padding:24px 32px;
+  box-shadow:var(--shadow-2);position:relative;overflow:hidden}
+.topbar::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;
+  background:radial-gradient(circle,rgba(255,255,255,.08) 0,transparent 70%);border-radius:50%}
+.topbar h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.topbar .sub{opacity:.85;font-size:13px;margin-top:6px;font-weight:400}
+.topbar .meta{position:absolute;right:32px;top:24px;font-size:12px;opacity:.8;text-align:right}
+
+/* ─── Filter bar ─── */
+.filterbar{background:var(--surface);border-bottom:1px solid var(--line);
+  padding:18px 32px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow);}
+.filter-row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.filter-group{display:flex;flex-direction:column;gap:6px}
+.filter-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted)}
+.seg{display:inline-flex;background:var(--line-2);border-radius:8px;padding:3px;gap:2px}
+.seg button{background:transparent;border:none;color:var(--ink-2);font-size:13px;
+  padding:7px 14px;border-radius:6px;cursor:pointer;font-weight:500;transition:all .15s;
+  font-family:inherit}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* ─── Tab nav ─── */
+.tabnav{background:var(--surface);border-bottom:1px solid var(--line);
+  padding:0 32px;display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.tabnav::-webkit-scrollbar{display:none}
+.tabnav button{background:none;border:none;padding:14px 18px;font-size:13.5px;
+  font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
+  font-family:inherit;white-space:nowrap;transition:color .15s}
+.tabnav button:hover{color:var(--ink-2)}
+.tabnav button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+/* ─── Main ─── */
+main{padding:24px 32px 64px;max-width:1600px;margin:0 auto}
+.tab-pane{display:none;animation:fade .25s ease}
+.tab-pane.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.section-title{font-size:18px;font-weight:700;margin:0 0 4px;color:var(--ink);letter-spacing:-.01em}
+.section-sub{font-size:13px;color:var(--muted);margin:0 0 16px;max-width:900px}
+
+/* ─── Cards & summary chips ─── */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:24px}
+.summary-card{background:var(--surface);border-radius:var(--radius);padding:16px 18px;
+  border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.summary-card .label{font-size:11px;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.summary-card .value{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:-.01em;line-height:1.2}
+.summary-card .detail{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.4}
+.summary-card.tinted{background:var(--accent-soft)}
+.summary-card.gold{background:var(--gold-soft)}
+.summary-card.gold .value{color:var(--gold)}
+.summary-card.blue{background:var(--blue-soft)}
+.summary-card.blue .value{color:var(--blue)}
+
+/* ─── Tables ─── */
+.tablewrap{background:var(--surface);border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:24px}
+.tablewrap-header{padding:14px 18px;border-bottom:1px solid var(--line);background:var(--accent-soft);
+  display:flex;justify-content:space-between;align-items:center;gap:16px}
+.tablewrap-header h3{margin:0;font-size:14px;font-weight:700;color:var(--accent);letter-spacing:-.005em}
+.tablewrap-header .sub{font-size:12px;color:var(--ink-2);font-weight:400}
+.scroller{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:#fafbfa;text-align:left;padding:12px 14px;font-weight:600;color:var(--ink);
+  font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--line);
+  vertical-align:top;position:sticky;top:0;z-index:1}
+td{padding:12px 14px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2);
+  line-height:1.5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafcfa}
+td strong{color:var(--ink);font-weight:600}
+td .muted{color:var(--muted);font-size:12px}
+td .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;
+  margin-right:4px;margin-top:2px}
+.pill-iso{background:#e8f5e9;color:#1a5c38}
+.pill-rb{background:#fff3e0;color:#b78a1a}
+.pill-puro{background:#e3f0f8;color:#0f5e8e}
+.pill-na{background:#f0f0f0;color:#888}
+.pill-yes{background:#dcf2dc;color:#1a5c38}
+.pill-no{background:#fbe9e7;color:#9a3324}
+
+td.usa{background:rgba(232,245,233,.4)}
+td.intl{background:rgba(227,240,248,.4)}
+td.savings{font-weight:600;color:var(--accent)}
+td.high{color:var(--red);font-weight:600}
+td.na{color:var(--muted);font-style:italic}
+
+.regbar{display:inline-flex;gap:4px;align-items:center;margin-bottom:6px}
+.regbar .pill{margin:0}
+
+/* ─── Frequency-coded cells ─── */
+.freq-batch{background:#fff3e0!important;color:#b78a1a!important;font-weight:600;
+  padding:3px 7px;border-radius:4px;font-size:11.5px;display:inline-block}
+.freq-annual{background:#e3f0f8!important;color:#0f5e8e!important;font-weight:600;
+  padding:3px 7px;border-radius:4px;font-size:11.5px;display:inline-block}
+.freq-once{background:#f0e8f8!important;color:#5e3e8e!important;font-weight:600;
+  padding:3px 7px;border-radius:4px;font-size:11.5px;display:inline-block}
+.freq-cont{background:#dcf2dc!important;color:#1a5c38!important;font-weight:600;
+  padding:3px 7px;border-radius:4px;font-size:11.5px;display:inline-block}
+.freq-na{background:#f0f0f0!important;color:#888!important;font-weight:500;
+  padding:3px 7px;border-radius:4px;font-size:11.5px;display:inline-block;font-style:italic}
+
+/* ─── Sampling tab cards ─── */
+.sample-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
+.sample-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--line);
+  overflow:hidden;box-shadow:var(--shadow)}
+.sample-card-header{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;
+  display:flex;justify-content:space-between;align-items:center}
+.sample-card-header.iso{background:linear-gradient(135deg,#1a5c38,#2e7d4f);color:#fff}
+.sample-card-header.rb{background:linear-gradient(135deg,#b78a1a,#d4a73a);color:#fff}
+.sample-card-header.puro{background:linear-gradient(135deg,#0f5e8e,#3a7eaa);color:#fff}
+.sample-card-body{padding:16px 18px}
+.sample-card h4{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--ink);
+  text-transform:uppercase;letter-spacing:.04em}
+.sample-card h4:first-child{margin-top:0}
+.sample-card ul{margin:4px 0 12px;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.sample-card li{margin-bottom:5px;line-height:1.5}
+.sample-card strong{color:var(--ink)}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 14px;font-size:13px;margin-bottom:10px}
+.kv .k{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.kv .v{color:var(--ink-2)}
+
+.trigger-list{background:var(--gold-soft);border-left:3px solid var(--gold);padding:10px 14px;
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:10px 0;font-size:13px}
+.trigger-list strong{color:var(--gold)}
+
+.note{background:#fafcfa;border:1px solid var(--line);padding:12px 14px;
+  border-radius:var(--radius-sm);font-size:12.5px;color:var(--ink-2);margin:12px 0}
+.note strong{color:var(--ink)}
+.note.warning{background:var(--gold-soft);border-color:#e8d495}
+.note.warning strong{color:var(--gold)}
+.note.danger{background:var(--red-soft);border-color:#e8c2bc}
+.note.danger strong{color:var(--red)}
+
+/* ─── CEMS-specific ─── */
+.cems-overview{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:18px}
+@media (max-width:1100px){.cems-overview{grid-template-columns:1fr}}
+
+/* ─── Legend ─── */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px;align-items:center}
+.legend .lg{font-size:11.5px;font-weight:600;color:var(--muted);margin-right:4px}
+
+/* ─── Cost split badges ─── */
+.cost-split{display:flex;flex-direction:column;gap:3px}
+.cost-split .row{display:flex;justify-content:space-between;font-size:12.5px;gap:8px}
+.cost-split .row .lbl{color:var(--muted);font-size:11px}
+.cost-split .row .val{font-weight:600;color:var(--ink)}
+.cost-split .row.intl .val{color:var(--blue)}
+.cost-split .row.save{border-top:1px dashed var(--line);padding-top:3px;margin-top:2px}
+.cost-split .row.save .val{color:var(--accent)}
+
+/* hide columns based on data-loc attribute on table */
+table[data-loc="usa"] .col-intl,
+table[data-loc="usa"] .col-save{display:none}
+table[data-loc="intl"] .col-usa,
+table[data-loc="intl"] .col-save{display:none}
+/* both: show all */
+
+.facility-only{display:none}
+body[data-fac="industrial"] .show-industrial{display:revert}
+body[data-fac="closed"] .show-closed{display:revert}
+body[data-fac="open"] .show-open{display:revert}
+/* table-row variant */
+tr.show-industrial,tr.show-closed,tr.show-open{display:none}
+body[data-fac="industrial"] tr.show-industrial{display:table-row}
+body[data-fac="closed"] tr.show-closed{display:table-row}
+body[data-fac="open"] tr.show-open{display:table-row}
+tr.show-all{display:table-row}
+
+/* responsive */
+@media (max-width:900px){
+  main{padding:16px}
+  .topbar{padding:18px 16px}
+  .topbar .meta{position:static;text-align:left;margin-top:10px}
+  .filterbar{padding:14px 16px}
+  .filter-row{gap:18px}
+  .tabnav{padding:0 16px}
+}
+</style>
+</head>
+<body data-fac="industrial">
+
+<header class="topbar">
+  <h1>Biochar Certification Testing Dashboard</h1>
+  <div class="sub">Puro.earth Edition 2025 v.2 · Rainbow BiCRS v2.3 · Isometric Biochar Production &amp; Storage v1.3 — across Industrial · Distributed Closed-Kiln · Open-Kiln · with CEMS &amp; international lab cost analysis</div>
+  <div class="meta">
+    <div>Prepared for Global Emissionairy</div>
+    <div>Shubham Deshmukh · CGEP · June 2026</div>
+    <div>Costs USD · 2026 market rates</div>
+  </div>
+</header>
+
+<div class="filterbar">
+  <div class="filter-row">
+    <div class="filter-group">
+      <div class="filter-label">Facility type</div>
+      <div class="seg" data-filter="facility">
+        <button data-val="industrial" class="active">Industrial (continuous)</button>
+        <button data-val="closed">Distributed closed-kiln</button>
+        <button data-val="open">Open-kiln (low-tech)</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Lab location</div>
+      <div class="seg" data-filter="location">
+        <button data-val="usa">USA labs only</button>
+        <button data-val="intl">International only</button>
+        <button data-val="both" class="active">Both + savings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="tabnav">
+  <button class="active" data-tab="overview">Overview</button>
+  <button data-tab="tests">Test catalog &amp; costs</button>
+  <button data-tab="sampling">Sampling procedures</button>
+  <button data-tab="frequency">Frequency triggers</button>
+  <button data-tab="cems">CEMS &amp; emissions</button>
+  <button data-tab="labs">Recommended labs</button>
+</nav>
+
+<main>
+
+<!-- ════════════════ OVERVIEW ════════════════ -->
+<section class="tab-pane active" id="tab-overview">
+  <h2 class="section-title">Registry &amp; facility overview</h2>
+  <p class="section-sub">Headline annual lab-testing cost for the selected facility type, with all three registries side-by-side. Costs adjust by lab location filter above.</p>
+
+  <div class="summary-grid">
+    <div class="summary-card tinted">
+      <div class="label">Isometric — 200-yr pathway</div>
+      <div class="value" id="hl-iso">—</div>
+      <div class="detail" id="hl-iso-d">—</div>
+    </div>
+    <div class="summary-card gold">
+      <div class="label">Rainbow BiCRS — 100-yr pathway</div>
+      <div class="value" id="hl-rb">—</div>
+      <div class="detail" id="hl-rb-d">—</div>
+    </div>
+    <div class="summary-card blue">
+      <div class="label">Puro.earth — Regime A</div>
+      <div class="value" id="hl-puro">—</div>
+      <div class="detail" id="hl-puro-d">—</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">1,000-yr pathway add-on</div>
+      <div class="value" id="hl-ro">—</div>
+      <div class="detail">Random Reflectance (Ro) — Isometric &amp; Rainbow only. Puro does not offer 1,000-yr.</div>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <div class="tablewrap-header">
+      <h3>What each registry treats as the unit of measurement</h3>
+      <div class="sub">The "production batch" definition drives sampling frequency for every test</div>
+    </div>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:140px">Registry</th>
+            <th>Production-batch definition</th>
+            <th>Max batch duration / size</th>
+            <th>Composite sample per batch</th>
+            <th>Carbon-content sampling regime</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill pill-iso">Isometric v1.3</span></td>
+            <td>Single feedstock (or consistent blend) under uniform pyrolysis conditions. Project must define batch length in PDD.</td>
+            <td><strong>≤ 1 month</strong>, even if conditions stable. Cannot exceed this regardless of throughput.</td>
+            <td>Minimum <strong>3 independent samples per batch</strong> taken at spatially or temporally distributed points; analysed individually.</td>
+            <td><strong>Method A:</strong> every batch (until ≥30 samples / ~10 batches collected). <strong>Method B:</strong> ≥3 samples in 1 of every 10 batches; conservative formula for unsampled batches.</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-rb">Rainbow v2.3</span></td>
+            <td>EBC definition: pyrolysis temperature ±20% and feedstock composition ±10% from declared values.</td>
+            <td><strong>≤ 365 days</strong> for centralized industrial. <strong>Distributed closed-kiln: ≤ 6 months operating time OR ≤ 200 t (whichever first)</strong>; 5 t tolerance buffer to 205 t.</td>
+            <td>Per EU 2019/1009: 4 to 28 composite samples per batch based on annual output tier (≤3,000 t → 4 composites; up to 80,001–100,000 t → 28). Each composite = 24 L sub-sample volume.</td>
+            <td>One representative sample per Production Batch sent to accredited lab.</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-puro">Puro 2025 v.2</span></td>
+            <td>One "biochar type" = same feedstock type/blend, same operating conditions (temperature, residence time), same post-production treatment.</td>
+            <td>Regime A: composite covers <strong>≤ 6 months</strong> of production. Regime B: composite covers <strong>≤ 3 months</strong>.</td>
+            <td>Grab sampling forms a composite. Continuous Regime A: grab every 15 days. Continuous Regime B: grab every 7 days. Batch/semi-continuous: grab daily.</td>
+            <td><strong>Regime A:</strong> ≥2 analyses/yr per biochar type (continuous monitoring + uniform conditions). <strong>Regime B:</strong> ≥4 analyses/yr per biochar type (when conditions not demonstrably uniform).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <div class="tablewrap-header">
+      <h3>Durability pathway options by registry &amp; facility</h3>
+    </div>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th>Pathway</th>
+            <th>Indicator</th>
+            <th>Threshold</th>
+            <th>Isometric</th>
+            <th>Rainbow</th>
+            <th>Puro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>100-yr (Woolf 2021)</strong></td>
+            <td>H/C<sub>org</sub> molar ratio + soil temperature (Lembrechts 2021 global dataset)</td>
+            <td>H/C<sub>org</sub> &lt; 0.70</td>
+            <td><span class="pill pill-yes">Available</span></td>
+            <td><span class="pill pill-yes">Default approach</span></td>
+            <td><span class="pill pill-yes">Available (only pathway offered)</span></td>
+          </tr>
+          <tr>
+            <td><strong>200-yr (Isometric)</strong></td>
+            <td>H/C<sub>org</sub> + reactive vs residual OC fraction; thermogravimetric analysis (e.g. Hawk, Rock-Eval)</td>
+            <td>H/C<sub>org</sub> &lt; 0.70 (≤ 0.57 for max permanence)</td>
+            <td><span class="pill pill-yes">Mandatory durability claim</span></td>
+            <td><span class="pill pill-na">Not offered</span></td>
+            <td><span class="pill pill-na">Not offered</span></td>
+          </tr>
+          <tr>
+            <td><strong>1,000-yr (Sanei 2024)</strong></td>
+            <td>Random Reflectance (R<sub>o</sub>) distribution ≥ 500 measurements + residual OC; inertinite fraction = share of R<sub>o</sub> ≥ 2%</td>
+            <td>H/C<sub>org</sub> &lt; 0.70 AND R<sub>o</sub> distribution analysis</td>
+            <td><span class="pill pill-yes">Available (optional)</span></td>
+            <td><span class="pill pill-yes">Available (optional)</span></td>
+            <td><span class="pill pill-na">Not offered</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>How costs change with the filters above:</strong> The <em>Facility type</em> filter swaps in the relevant sampling cadence (industrial uses Isometric Method B; closed-kiln uses Method A or per-batch; open-kiln uses default emission factors where allowed). The <em>Lab location</em> filter recalculates lab-sendable test costs — stack testing, CEMS hardware, and scale/temperature calibration are <strong>always local</strong> and unaffected.
+  </div>
+</section>
+
+<!-- ════════════════ TESTS ════════════════ -->
+<section class="tab-pane" id="tab-tests">
+  <h2 class="section-title">Test catalog with per-sample costs</h2>
+  <p class="section-sub">Every test required by Puro, Rainbow, or Isometric — with USA market rate, international (EU / India) rate, and net savings. Filtered by facility type and location.</p>
+
+  <div class="legend">
+    <span class="lg">Frequency colour key:</span>
+    <span class="freq-batch">Per production batch</span>
+    <span class="freq-annual">Annual / per year</span>
+    <span class="freq-once">Once per crediting period</span>
+    <span class="freq-cont">Continuous</span>
+    <span class="freq-na">Not required</span>
+  </div>
+
+  <div class="tablewrap">
+    <div class="tablewrap-header">
+      <h3>Lab-sendable tests (per-sample costs, 2026)</h3>
+      <div class="sub">All prices USD. EU column = Measurlabs / SGS Germany / Intertek UK range. India = SGS India / Intertek India range.</div>
+    </div>
+    <div class="scroller">
+      <table id="tbl-tests" data-loc="both">
+        <thead>
+          <tr>
+            <th style="min-width:180px">Test</th>
+            <th style="min-width:200px">Method (USA / ISO)</th>
+            <th class="col-usa" style="min-width:110px">USA cost/sample</th>
+            <th class="col-intl" style="min-width:160px">International cost</th>
+            <th class="col-save" style="min-width:90px">Savings</th>
+            <th style="min-width:120px">Isometric</th>
+            <th style="min-width:120px">Rainbow</th>
+            <th style="min-width:120px">Puro</th>
+          </tr>
+        </thead>
+        <tbody id="tests-body"><!-- populated by JS --></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="note warning">
+    <strong>Critical: not outsourceable.</strong> Stack testing (CH₄/N₂O emissions), CEMS equipment installation, NIST-traceable temperature sensor calibration, and legal-for-trade weigh-scale calibration <em>must</em> be performed locally by an accredited tester at the facility. International lab routing cannot reduce these costs. See the <strong>CEMS &amp; emissions</strong> tab for details.
+  </div>
+
+  <div class="note danger">
+    <strong>Random Reflectance (R<sub>o</sub>) — no functional US domestic provider.</strong> The 1,000-year pathway requires R<sub>o</sub> measurement per ISO 7404-2 + ISO 7404-5 with ≥500 measurement points on a polished pellet. Only two commercial providers globally service biochar reliably: <strong>Fusinite</strong> (Warsaw, Poland / UK) at ~£300 (~$380)/sample, and <strong>Pearson Coal Petrography</strong> (Victoria, BC, Canada) at ~CAD$450 (~$330)/sample. Pearson is the closest provider to USA — 2–3 week turnaround. This is the only test where "send international" is the default, not an optimisation.
+  </div>
+</section>
+
+<!-- ════════════════ SAMPLING ════════════════ -->
+<section class="tab-pane" id="tab-sampling">
+  <h2 class="section-title">Sampling procedures — registry by registry</h2>
+  <p class="section-sub">Each registry has a distinct sampling protocol with explicit triggers for when testing kicks in. The procedure differs sharply between industrial continuous reactors and distributed closed-kiln deployments.</p>
+
+  <div class="sample-grid" id="sample-grid"><!-- populated by JS --></div>
+</section>
+
+<!-- ════════════════ FREQUENCY ════════════════ -->
+<section class="tab-pane" id="tab-frequency">
+  <h2 class="section-title">When does each test "kick in"? — Trigger matrix</h2>
+  <p class="section-sub">Explicit answer to "after every batch, once a year, or what?" for every test × registry × facility combination. Hover any cell to see the source rule.</p>
+
+  <div class="legend">
+    <span class="lg">Trigger key:</span>
+    <span class="freq-batch">Every production batch</span>
+    <span class="freq-annual">Annual or fixed cadence</span>
+    <span class="freq-once">One-time / per crediting period</span>
+    <span class="freq-cont">Continuous monitoring</span>
+    <span class="freq-na">Not required / N/A</span>
+  </div>
+
+  <div class="tablewrap">
+    <div class="tablewrap-header">
+      <h3>Trigger matrix — all tests × registries (filtered by selected facility type)</h3>
+    </div>
+    <div class="scroller">
+      <table id="tbl-freq">
+        <thead>
+          <tr>
+            <th style="min-width:180px">Test</th>
+            <th style="min-width:220px"><span class="pill pill-iso">Isometric v1.3</span></th>
+            <th style="min-width:220px"><span class="pill pill-rb">Rainbow v2.3</span></th>
+            <th style="min-width:220px"><span class="pill pill-puro">Puro 2025 v.2</span></th>
+          </tr>
+        </thead>
+        <tbody id="freq-body"><!-- populated by JS --></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ CEMS ════════════════ -->
+<section class="tab-pane" id="tab-cems">
+  <h2 class="section-title">CEMS &amp; emissions monitoring</h2>
+  <p class="section-sub">Continuous Emissions Monitoring System (CEMS) vs. periodic accredited stack test vs. default emission factor. Costs and registry acceptance differ sharply by facility type.</p>
+
+  <div class="cems-overview">
+    <div class="tablewrap" style="margin:0">
+      <div class="tablewrap-header">
+        <h3>CEMS option matrix — what each registry accepts per facility type</h3>
+      </div>
+      <div class="scroller">
+        <table>
+          <thead>
+            <tr>
+              <th>Facility</th>
+              <th>Isometric</th>
+              <th>Rainbow</th>
+              <th>Puro</th>
+            </tr>
+          </thead>
+          <tbody id="cems-matrix"><!-- populated by JS --></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tablewrap" style="margin:0">
+      <div class="tablewrap-header">
+        <h3>Annualised CEMS cost (USD)</h3>
+      </div>
+      <div class="scroller">
+        <table>
+          <thead><tr><th>Component</th><th>Industrial</th><th>Closed-kiln</th><th>Open-kiln</th></tr></thead>
+          <tbody>
+            <tr><td><strong>CEMS hardware</strong><div class="muted">NDIR/TDL analyzer + thermal mass flow / Coriolis flow meter; ≥1-min recording</div></td>
+              <td>$25,000–$50,000 capex<br><span class="muted">Amortised $5,000–$10,000/yr (5-yr)</span></td>
+              <td>$15,000–$30,000 capex<br><span class="muted">Amortised $3,000–$6,000/yr</span></td>
+              <td class="na">Not used — default factor</td>
+            </tr>
+            <tr><td><strong>Annual maintenance &amp; calibration</strong><div class="muted">Annual NIST-traceable calibration, sensor replacement</div></td>
+              <td>$3,000–$8,000/yr</td>
+              <td>$2,000–$5,000/yr</td>
+              <td class="na">N/A</td>
+            </tr>
+            <tr><td><strong>Annual accredited stack test</strong><div class="muted">ASTM D7036 / ISO 17025; locally accredited tester only — cannot be outsourced internationally</div></td>
+              <td>$3,500–$6,000/yr</td>
+              <td>$2,500–$4,500/yr</td>
+              <td>$2,000–$3,500/yr (if not using default)</td>
+            </tr>
+            <tr><td><strong>Default CH₄ factor</strong><div class="muted">0.049 t CH₄/t biochar (Cornelissen 2016)</div></td>
+              <td class="na">Not accepted</td>
+              <td>Accepted with caveats</td>
+              <td>Open-kiln only; not for industrial</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <div class="tablewrap-header">
+      <h3>Direct emissions monitoring requirements — per registry</h3>
+      <div class="sub">Specifications for sensors, recording frequency, calibration intervals</div>
+    </div>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:140px">Parameter</th>
+            <th><span class="pill pill-iso">Isometric v1.3</span></th>
+            <th><span class="pill pill-rb">Rainbow v2.3</span></th>
+            <th><span class="pill pill-puro">Puro 2025 v.2</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Gas flow rate</strong></td>
+            <td>Coriolis / thermal mass meter immediately upstream of emission point. ±2% full scale. ≥1-min recording. Annual calibration, traceable to national standards.</td>
+            <td>Industrial: same as Isometric. Closed-kiln distributed: portable instruments (thermal mass flow / pitot tube manometer) acceptable; or carbon mass balance approach.</td>
+            <td>Industrial only — continuous in-line measurement. Open systems with full combustion may be exempt with design evidence + continuous parameter monitoring.</td>
+          </tr>
+          <tr>
+            <td><strong>Gas composition (CH₄, N₂O, CO, CO₂)</strong></td>
+            <td>Continuous inline NDIR or TDL analyzer. ±2% full scale. ≥1-min recording. Annual calibration with traceable calibration gases.</td>
+            <td>NDIR sensors for closed-kiln methane mass balance; for industrial — same as Isometric.</td>
+            <td>NDIR or equivalent inline measurement; methane explicitly tracked. Open-flame exemption requires reactor design proof of complete combustion.</td>
+          </tr>
+          <tr>
+            <td><strong>Frequency of testing</strong></td>
+            <td>CEMS preferred (continuous). Otherwise annual accredited stack test (ASTM D7036). Required across all facility types.</td>
+            <td>Closed-kiln: once per 12-month period on 3 representative runs across 3 different kilns with different operators. Industrial: annual minimum.</td>
+            <td>Regime A: ≥1 stack test/yr OR continuous monitoring. Regime B: ≥1 stack test/yr. Annual minimum either way.</td>
+          </tr>
+          <tr>
+            <td><strong>Methane mass-balance method</strong></td>
+            <td>Carbon balance acceptable if continuous flow + composition recording validates the model.</td>
+            <td><strong>Carbon mass balance</strong> approach explicitly allowed: difference between carbon in (biomass) and carbon out (biochar) attributed to gas-phase species, with NDIR-measured species fractions.</td>
+            <td>Carbon balance permitted under Regime A only with documented uniform conditions.</td>
+          </tr>
+          <tr>
+            <td><strong>Records retention</strong></td>
+            <td>5 years minimum (raw flow data, composition, calibration certificates, manufacturer manuals)</td>
+            <td>Verification reports + calibration proof retained for monitoring period.</td>
+            <td>Retention through certification period; sampling records ≥ 2 years.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="note warning">
+    <strong>Practical decision rule:</strong> For an industrial continuous facility producing &gt;~5,000 t/yr biochar, CEMS amortises favourably vs. annual stack testing within 3–4 years and provides the data granularity Isometric prefers. Below ~2,000 t/yr, an annual ASTM D7036 stack test is more cost-effective. Closed-kiln distributed projects almost always use periodic measurements (Rainbow's 3-run-per-year protocol on representative kilns) rather than per-kiln CEMS. Open-kiln operators under Rainbow can use the carbon mass balance approach with portable NDIR equipment for a fraction of CEMS capex.
+  </div>
+</section>
+
+<!-- ════════════════ LABS ════════════════ -->
+<section class="tab-pane" id="tab-labs">
+  <h2 class="section-title">Recommended laboratory providers</h2>
+  <p class="section-sub">All labs are ISO/IEC 17025 accredited unless noted. Registry acceptance verified against Isometric v1.3, Rainbow v2.3, and Puro Edition 2025 v.2 published criteria.</p>
+
+  <div class="tablewrap">
+    <div class="tablewrap-header"><h3>Lab provider directory</h3></div>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th style="min-width:140px">Lab</th><th>Country</th><th>Test specialty</th><th>Accreditation</th><th>Indicative pricing</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ALS Environmental</strong></td>
+            <td>USA (Houston, TX + multiple US sites)</td>
+            <td>Full biochar compliance suite: CHN, proximate, PAH 16 EPA, heavy metals ICP-MS, PCDD/PCDF HRMS</td>
+            <td>ISO 17025, A2LA, <strong>IBI-certified biochar lab</strong>. Accepted by Puro, Rainbow, Isometric.</td>
+            <td>CHN $150–$180 · Heavy metals $200–$300 · PAH 16 EPA $300–$400 · PCDD/PCDF $800–$1,400</td>
+          </tr>
+          <tr>
+            <td><strong>Enthalpy Analytical</strong></td>
+            <td>USA (Berkeley, CA)</td>
+            <td>CHN, proximate, metals, PAH, PCDD/PCDF, organic contaminants</td>
+            <td>ISO 17025, IBI-certified. Accepted by all three registries.</td>
+            <td>CHN $140–$180 · Heavy metals $180–$280 · PCDD/PCDF $900–$1,500</td>
+          </tr>
+          <tr>
+            <td><strong>TAMU BETA Lab</strong></td>
+            <td>USA (College Station, TX)</td>
+            <td>Proximate (ASTM D1762), CHN ultimate, bulk density, bomb calorimetry</td>
+            <td>University lab; ASTM-traceable methods (not IBI-certified, but published fee schedule).</td>
+            <td>CHN $150 · Full proximate $133 · Bulk density $46 — most price-competitive academic option in USA</td>
+          </tr>
+          <tr>
+            <td><strong>Vista Analytical</strong></td>
+            <td>USA (El Dorado Hills, CA)</td>
+            <td>PCDD/PCDF HRMS specialist; full organic contaminant panel</td>
+            <td>A2LA, IBI-certified. Best US choice for dioxin/furan work.</td>
+            <td>PCDD/PCDF $800–$1,500 · PCBs $250–$400</td>
+          </tr>
+          <tr>
+            <td><strong>Measurlabs</strong></td>
+            <td>Finland (EU partner network)</td>
+            <td>Full EU suite: CHNOS, PAH 16+8 EFSA, heavy metals, dioxins, EBC-aligned package</td>
+            <td>ISO 17025; EBC-certified. Accepted by Puro, Rainbow, Isometric.</td>
+            <td>CHN ~€80–110 ($88–121) · Heavy metals ~€80–150 ($88–165) · PAH ~€180–250 ($198–275). 30–40% below US.</td>
+          </tr>
+          <tr>
+            <td><strong>SGS</strong></td>
+            <td>Germany / Netherlands / India / Brazil (global network)</td>
+            <td>Full analytical + accredited stack testing internationally</td>
+            <td>ISO 17025 globally; Verra VVB-approved; EBC partner. Accepted by all three.</td>
+            <td>Germany CHN ~€90–120 ($100–132) · <strong>India CHN ~$60–80</strong> (~50% below US) · PCDD/PCDF Germany ~€500–800</td>
+          </tr>
+          <tr>
+            <td><strong>Bureau Veritas</strong></td>
+            <td>France / Germany / India / Multiple US sites</td>
+            <td>Full suite plus strong stack-testing capability</td>
+            <td>ISO 17025, UKAS, Verra VVB-approved.</td>
+            <td>Germany CHN ~€85–120 · Stack test EU ~£1,800–4,000 · India CHN ~$50–75</td>
+          </tr>
+          <tr>
+            <td><strong>Intertek</strong></td>
+            <td>USA / UK / Germany / Singapore</td>
+            <td>CHN (ASTM D5291/D5373), proximate, ash, moisture, heavy metals, PAH</td>
+            <td>ISO 17025, A2LA, UKAS. Strong petroleum/solid-fuel background — direct ASTM-method alignment.</td>
+            <td>UK CHN ~£70–100 ($88–127) · US CHN ~$130–180</td>
+          </tr>
+          <tr>
+            <td><strong>Fusinite</strong></td>
+            <td>Poland (Warsaw) / UK lab</td>
+            <td><strong>Random Reflectance (R<sub>o</sub>)</strong> per ISO 7404-2+5; H/C<sub>org</sub>; labile/residual OC; CSS score</td>
+            <td>ISO 7404-5 compliant; Sanei-protocol partner. <strong>Global standard for biochar R<sub>o</sub></strong> — accepted by Isometric and Rainbow.</td>
+            <td>R<sub>o</sub> (≥500 pts): ~£300 (~$380)/sample · R<sub>o</sub> + residual OC bundle ~£450 ($570). 3–4 week turnaround from USA.</td>
+          </tr>
+          <tr>
+            <td><strong>Pearson Coal Petrography</strong></td>
+            <td>Victoria, BC, Canada</td>
+            <td>Random Reflectance (R<sub>o</sub>) per ISO 7404 for biochar; coal petrography</td>
+            <td>ISO 7404 compliant. Accepted by Isometric and Rainbow for 1,000-yr pathway.</td>
+            <td>R<sub>o</sub> ~CAD$450 (~$330)/sample. <strong>2–3 week turnaround</strong> from continental USA — closest provider geographically.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Strategic lab pairing:</strong> Routine annual compliance (metals, PAH, CHN) → ALS Houston for US-anchored projects; Measurlabs / SGS Germany for cost-sensitive volume. R<sub>o</sub> for 1,000-yr pathway → Pearson (Canada) is the practical default for North American projects (closer than Fusinite, ~13% cheaper in USD). Dioxins/furans → Vista Analytical (USA) or SGS Nantes / Bureau Veritas Germany (international). Stack testing → must be local — engage SGS, Bureau Veritas, or Intertek local office.
+  </div>
+</section>
+
+</main>
+
+<script>
+// ───────────────────────────────────────────────────────────────
+// DATA — all sourced from Isometric v1.3, Rainbow v2.3, Puro 2025 v.2
+// ───────────────────────────────────────────────────────────────
+
+const TESTS = [
+  // Each: name, method, usa, intl, savings, isoFreq, rbFreq, puroFreq (by facility)
+  {
+    name:"Total Carbon (CHN ultimate)",
+    method:"ASTM D5373 / EN ISO 16948:2015; LECO TruSpec combustion",
+    usa:"$100–$180",
+    intl:"EU €80–110 ($88–121) · India $50–75",
+    save:"~20–55%",
+    iso:{industrial:"Per batch (Method A) or 1-in-10 (Method B); ≥3 samples/batch",closed:"Per production batch composite",open:"Per batch (no relief)"},
+    rb:{industrial:"Per production batch composite",closed:"Per Production Batch on representative sample",open:"Per Production Batch on representative sample"},
+    puro:{industrial:"Regime A: 2×/yr per biochar type · Regime B: 4×/yr",closed:"Regime B typical: 4×/yr (batch processes)",open:"Regime B typical: daily grab → 4×/yr composite"},
+    freqType:{iso:"batch",rb:"batch",puro:"annual"}
+  },
+  {
+    name:"Inorganic Carbon (IC)",
+    method:"ASTM D4373-02 / DIN 51726:2004-06; or TGA D7582",
+    usa:"$60–$100",
+    intl:"EU €40–70 ($44–77) · India $30–50",
+    save:"~25–50%",
+    iso:{industrial:"Per batch with CHN (waivable if &lt;5% IC documented)",closed:"Per Production Batch with CHN",open:"Per batch unless waived"},
+    rb:{industrial:"Per Production Batch with CHN",closed:"Per Production Batch composite",open:"Per Production Batch composite"},
+    puro:{industrial:"Same cadence as CHN (Regime A 2×/yr; B 4×/yr)",closed:"Same as CHN cadence",open:"Same as CHN cadence"},
+    freqType:{iso:"batch",rb:"batch",puro:"annual"}
+  },
+  {
+    name:"H/C<sub>org</sub> molar ratio",
+    method:"Calculated from ASTM D5373 CHN; eligibility threshold &lt; 0.70",
+    usa:"$0 (derived from CHN)",
+    intl:"$0 (derived from CHN)",
+    save:"—",
+    iso:{industrial:"Per batch — eligibility check for soil/built env. use",closed:"Per Production Batch",open:"Per batch"},
+    rb:{industrial:"Per Production Batch (mandatory for 100-yr pathway)",closed:"Per Production Batch",open:"Per Production Batch"},
+    puro:{industrial:"Per CHN cadence (Regime A 2×/yr; B 4×/yr) — must remain &lt; 0.70 always",closed:"Per CHN cadence",open:"Per CHN cadence"},
+    freqType:{iso:"batch",rb:"batch",puro:"annual"}
+  },
+  {
+    name:"Moisture content",
+    method:"ASTM D1762-84 / BS EN 13040:2007 / EN 14774-3",
+    usa:"$29–$60",
+    intl:"EU €25–45 ($28–50) · India $15–30",
+    save:"~30–50%",
+    iso:{industrial:"Per batch (Method A); every 10 batches (Method B if stable, SEM &lt; 5%)",closed:"Per Production Batch",open:"Per batch"},
+    rb:{industrial:"Per Production Batch",closed:"≥3 samples per Production Batch (if mass-based) — measured on biochar before/after quenching",open:"Per Production Batch — measured during pyrolysis kiln run"},
+    puro:{industrial:"Per batch on-site moisture meter + 2 lab verifications/yr",closed:"Per batch on-site + 2–4 lab/yr",open:"Daily on-site + 4 lab/yr"},
+    freqType:{iso:"batch",rb:"batch",puro:"batch"}
+  },
+  {
+    name:"Ash content",
+    method:"ASTM D1762-84 / ISO 18122:2022 / EN 14775",
+    usa:"$29–$60",
+    intl:"EU €25–45 ($28–50) · India $15–30",
+    save:"~30–50%",
+    iso:{industrial:"Per batch — required by Isometric (≥1 sample per storage batch)",closed:"Per Production Batch",open:"Per batch"},
+    rb:{industrial:"Bundled in proximate package per batch",closed:"Bundled",open:"Bundled"},
+    puro:{industrial:"Same cadence as CHN",closed:"Same as CHN cadence",open:"Same as CHN cadence"},
+    freqType:{iso:"batch",rb:"batch",puro:"annual"}
+  },
+  {
+    name:"Volatile matter + Fixed Carbon",
+    method:"ASTM D1762-84 / ASTM E872 / EN 15148:2009",
+    usa:"$58–$80 (standalone)",
+    intl:"EU €40–60 · India $25–45",
+    save:"~30–55%",
+    iso:{industrial:"Per batch — proximate package",closed:"Per batch — proximate package",open:"Per batch"},
+    rb:{industrial:"Per Production Batch (recommended within proximate)",closed:"Bundled in proximate",open:"Bundled in proximate"},
+    puro:{industrial:"Per CHN cadence",closed:"Per CHN cadence",open:"Per CHN cadence"},
+    freqType:{iso:"batch",rb:"batch",puro:"annual"}
+  },
+  {
+    name:"Reactive vs Residual OC (TGA)",
+    method:"Hawk / Rock-Eval® thermogravimetric — 300 → 650 °C → 850 °C",
+    usa:"$150–$300",
+    intl:"EU €130–250 ($143–275)",
+    save:"~15–25%",
+    iso:{industrial:"Per Production/Storage Batch — REQUIRED by Isometric v1.3 for durability claim (≥3 samples per batch)",closed:"Per Production Batch (≥3 samples)",open:"Per Production Batch (≥3 samples)"},
+    rb:{industrial:"Per Production Batch — required for 1,000-yr pathway (paired with R<sub>o</sub>)",closed:"Per Production Batch — 1,000-yr pathway only",open:"Per Production Batch — 1,000-yr pathway only"},
+    puro:{industrial:"Not required (100-yr pathway only)",closed:"Not required",open:"Not required"},
+    freqType:{iso:"batch",rb:"batch",puro:"na"}
+  },
+  {
+    name:"Random Reflectance (R<sub>o</sub>)",
+    method:"ISO 7404-2 + ISO 7404-5 (≥500 measurement points on polished pellet)",
+    usa:"$250–$450 (very few US labs)",
+    intl:"Fusinite (PL/UK) £300 (~$380) · Pearson (Canada) CAD$450 (~$330)",
+    save:"Comparable — no US advantage",
+    iso:{industrial:"Per Production/Storage Batch (≥3 samples) — REQUIRED for 1,000-yr pathway; also &gt;2% as durability proxy benchmark",closed:"Per Production Batch — 1,000-yr only",open:"Rarely applicable (open kilns rarely achieve inertinite threshold)"},
+    rb:{industrial:"Per Production Batch — 1,000-yr pathway only (R<sub>o</sub> distribution + residual OC)",closed:"Per Production Batch — 1,000-yr only",open:"Per Production Batch — 1,000-yr only (uncommon)"},
+    puro:{industrial:"Not offered (Puro is 100-yr only)",closed:"Not offered",open:"Not offered"},
+    freqType:{iso:"batch",rb:"batch",puro:"na"}
+  },
+  {
+    name:"PAH — 16 EPA panel",
+    method:"EPA 8270E (GC-MS) / ISO 13859:2014 / BS EN 17503:2022",
+    usa:"$200–$400",
+    intl:"EU €150–250 ($165–275) · India $100–180",
+    save:"~25–55%",
+    iso:{industrial:"<strong>At project validation</strong> only (1 sample) unless feedstock, reactor, or process parameters change",closed:"Same — at validation + on feedstock change",open:"Same — at validation + on feedstock change"},
+    rb:{industrial:"<strong>Per Production Batch composite</strong> — WBC-Agro 8 EFSA PAH ≤ 1 mg/kg DM (most stringent threshold)",closed:"Per Production Batch composite (once/yr typical)",open:"Per Production Batch composite (once/yr typical)"},
+    puro:{industrial:"Same cadence as CHN — Regime A: 2×/yr; Regime B: 4×/yr",closed:"Same as CHN cadence",open:"Same as CHN cadence"},
+    freqType:{iso:"once",rb:"batch",puro:"annual"}
+  },
+  {
+    name:"8 EFSA PAH subset",
+    method:"Subset of 16 EPA panel — same GC-MS analysis",
+    usa:"Included in 16 EPA panel",
+    intl:"Included; EU labs may add ~€50",
+    save:"—",
+    iso:{industrial:"Bundled with 16 EPA at validation",closed:"Bundled",open:"Bundled"},
+    rb:{industrial:"Per Production Batch — ≤ 1 mg/kg DM is the binding WBC-Agro threshold",closed:"Per Production Batch",open:"Per Production Batch"},
+    puro:{industrial:"Bundled with 16 EPA in CHN cadence",closed:"Bundled",open:"Bundled"},
+    freqType:{iso:"once",rb:"batch",puro:"annual"}
+  },
+  {
+    name:"Heavy metals (Pb, Cd, Cu, Ni, Hg, Zn, Cr, As + Sb, Co, V for Isometric)",
+    method:"EPA 3051A + EPA 6020B (ICP-MS); Hg by EPA 7471B; ISO 17294-2; EN 15411:2011 for Sb, Co, V",
+    usa:"$150–$300 (8 elements) · +$50–80 for Sb/Co/V",
+    intl:"EU €80–150 ($88–165) · India $60–100",
+    save:"~30–65%",
+    iso:{industrial:"<strong>At project validation</strong> only (1 sample) unless feedstock, reactor, or process parameters change. Isometric requires 11 elements (Pb, Cd, Cu, Ni, Hg, Zn, Cr, As, Sb, Co, V).",closed:"At validation + on feedstock change",open:"At validation + on feedstock change"},
+    rb:{industrial:"<strong>Per Production Batch composite</strong> — WBC thresholds: Pb ≤ 300, Cd ≤ 5, Cu ≤ 200, Ni ≤ 100, Hg ≤ 2, Zn ≤ 1000, Cr ≤ 200, As ≤ 20 (mg/kg DM)",closed:"Per Production Batch composite",open:"Per Production Batch composite"},
+    puro:{industrial:"1×/yr per biochar type (feedstock-dependent, not production-dependent)",closed:"1×/yr",open:"1×/yr"},
+    freqType:{iso:"once",rb:"batch",puro:"annual"}
+  },
+  {
+    name:"PCDD/PCDF + PCBs (Dioxins/Furans)",
+    method:"EPA 1613 (HRMS) / EPA 8290A; PCBs by EPA 8082A or EPA 8270E",
+    usa:"PCDD/PCDF $700–$1,500 · PCBs $200–$400",
+    intl:"EU €400–800 ($440–880) · India $300–600",
+    save:"~30–60% (biggest absolute savings)",
+    iso:{industrial:"Required — 16 EPA PAH + PCB (0.2 mg/kg DM threshold) + PCDD/PCDF (20 ng/kg threshold). Declaration required at validation.",closed:"Same",open:"Same"},
+    rb:{industrial:"Once per crediting period per biochar type (WBC requirement)",closed:"Once per crediting period",open:"Once per crediting period"},
+    puro:{industrial:"Once per crediting period; renewed each period — WBC thresholds apply",closed:"Once per crediting period",open:"Once per crediting period"},
+    freqType:{iso:"once",rb:"once",puro:"once"}
+  },
+  {
+    name:"Bulk density (as-received)",
+    method:"ASTM E873 / ISO 17828:2015",
+    usa:"$40–$80 (TAMU BETA $46)",
+    intl:"EU €30–60 ($33–66) · India $20–40",
+    save:"~30–55%",
+    iso:{industrial:"Where volume-based mass tracking used",closed:"Per kiln annually — ≥1 measurement per site per year for Rainbow protocol",open:"Per kiln annually"},
+    rb:{industrial:"Required when mass measurement is volume-based",closed:"<strong>≥1 per site per year</strong>; if feedstock changes, re-measure. Used to convert biochar volume → dry mass.",open:"Same — per kiln annually"},
+    puro:{industrial:"When volume-based; bundled with proximate",closed:"When volume-based",open:"When volume-based"},
+    freqType:{iso:"annual",rb:"annual",puro:"annual"}
+  },
+  {
+    name:"Biomass moisture (feedstock)",
+    method:"ASTM D4442-20 / ISO 589:2008 / EN 14774-1:2009",
+    usa:"$29–$50 (lab) · on-site meter free",
+    intl:"EU €25–45 · India $15–30",
+    save:"~30–50%",
+    iso:{industrial:"Continuous on-site; periodic lab verification",closed:"Per kiln run (handheld meter)",open:"Per kiln run (handheld meter, ≥10 readings/run, no value &gt;25%)"},
+    rb:{industrial:"Monitored continuously, recorded monthly",closed:"<strong>Per kiln run</strong> — &lt;20% w/w woody, &lt;15% other; ≥10 measurements/run across pile",open:"<strong>Per kiln run</strong> — handheld meter, mean &lt; threshold, photographed reading"},
+    puro:{industrial:"Continuously monitored; monthly aggregation",closed:"Per kiln/run cadence",open:"Per kiln/run cadence"},
+    freqType:{iso:"cont",rb:"batch",puro:"cont"}
+  },
+  {
+    name:"Soil properties at application sites",
+    method:"ISO 10390 (pH) / ISO 10694 (OC) / ISO 11277 (texture); soil temp from Lembrechts 2021 database",
+    usa:"$50–$120/panel",
+    intl:"EU €40–90 ($44–99) · India $25–60",
+    save:"~25–55%",
+    iso:{industrial:"Once per application site at project initiation (soil temp via GPS + Lembrechts global dataset — no lab needed)",closed:"Once per site",open:"Once per site"},
+    rb:{industrial:"Once per site (GPS coordinates mandatory in Verification of End Use report)",closed:"Once per site (GPS + photo diary)",open:"Once per site (GPS + photo diary)"},
+    puro:{industrial:"GPS per application; basic soil panel per site",closed:"Same",open:"Same"},
+    freqType:{iso:"once",rb:"once",puro:"once"}
+  },
+];
+
+const FREQ = {
+  "Per production batch":"freq-batch",
+  "Once per crediting period":"freq-once",
+  "Annual":"freq-annual",
+  "Continuous":"freq-cont",
+  "N/A":"freq-na"
+};
+
+// ─── Sampling procedure cards ───────────────────────────
+const SAMPLING = {
+  industrial:[
+    {
+      reg:"iso",
+      title:"Isometric v1.3 — Industrial continuous reactor",
+      kv:[
+        ["Batch definition","Project-defined in PDD; maximum 1 month duration regardless of process stability."],
+        ["Samples per batch","Minimum 3 independent samples per batch, taken at spatially OR temporally distributed points; analysed individually (not pooled)."],
+        ["Sample size","Final pre-storage condition (post-processing, typical moisture). Co-blended applications: sample BEFORE blending."]
+      ],
+      sections:[
+        ["When testing kicks in",[
+          "<strong>Method A (mandatory until ≥30 samples / ~10 batches collected):</strong> every production batch must be sampled.",
+          "<strong>Method B (after baseline established):</strong> sample at least 1 batch in every 10. Unsampled batches use conservative formula: C<sub>biochar</sub> = μ<sub>CC</sub> − σ<sub>CC</sub>/√n.",
+          "<strong>Triggers to restart Method A:</strong> change in feedstock; change in pyrolysis conditions; >3 outliers in 6 months; missed random sampling on 3 occasions in 6 months.",
+          "Random sampling on Isometric's request — minimum monthly cadence, agreed in PDD."
+        ]],
+        ["Outlier handling",[
+          "Outlier = any measurement &gt; ±3σ from 6-month mean.",
+          "Apply <strong>winsorization</strong> (cap at μ ± 3σ) once ≥30 measurements collected.",
+          "Eligible samples = previous 6 months only; older data invalid."
+        ]],
+        ["What gets sent to lab per batch",[
+          "CHN ultimate (3 samples), inorganic carbon (3), moisture (3), ash (1 minimum), reactive/residual OC (3), R<sub>o</sub> if 1,000-yr pathway (3 samples × ≥500 points each)."
+        ]]
+      ]
+    },
+    {
+      reg:"rb",
+      title:"Rainbow v2.3 — Industrial centralized (Biochar Application to Soils)",
+      kv:[
+        ["Batch definition","EBC definition: pyrolysis temp ±20%, feedstock composition ±10%. Max 365-day validity regardless of stability."],
+        ["Composite samples","Per EU 2019/1009 by annual output: ≤3,000 t → 4 composites; 3,001–10,000 t → 8; 10,001–20,000 t → 12; up to 80,001–100,000 t → 28."],
+        ["Sample volume","24 litres × n composites per batch."]
+      ],
+      sections:[
+        ["When testing kicks in",[
+          "One representative sample <strong>per Production Batch</strong> sent to accredited lab.",
+          "Maximum batch duration: 365 days — even if conditions stable, ID resets after that."
+        ]],
+        ["Continuous-production sampling",[
+          "First sample within 7 days of batch start.",
+          "8 sub-samples of 3 L each at ≥1-hour intervals directly at discharge, repeated 3 consecutive days = 24 sub-samples → 1 composite.",
+          "Homogenize: grind to &lt;3 mm; shovel pile three times; 15 spots × 1.5 L re-combined; mix three times; final 15 × 150 mL aliquots combined for lab."
+        ]],
+        ["Retention",[
+          "1 L retention sample collected each day biochar is produced; combined monthly.",
+          "<strong>Retention samples kept ≥ 2 years.</strong>"
+        ]],
+        ["Records per batch",[
+          "Date, amount, sample ID, visual description, anomalies, retention proof, time-stamped photos."
+        ]]
+      ]
+    },
+    {
+      reg:"puro",
+      title:"Puro 2025 v.2 — Industrial continuous reactor",
+      kv:[
+        ["Batch / biochar type","One 'biochar type' = same feedstock blend, same operating conditions (T, residence time), same post-treatment."],
+        ["Regime A","Continuous monitoring + uniform conditions verified (T and residence time within ±10% of average per composite). Minimum 2 lab analyses/yr per biochar type."],
+        ["Regime B","All other conditions. Minimum 4 lab analyses/yr per biochar type."]
+      ],
+      sections:[
+        ["When testing kicks in — Regime A (preferred)",[
+          "Composite sample represents <strong>≤ 6 months of production</strong>.",
+          "Grab sampling every <strong>15 days</strong> of continuous production, random selection of batches from different bag/container locations and depths.",
+          "Conditions deemed uniform if: 1-min records of T, 1-min records of residence time, all values within ±10% of composite average (excluding startup/shutdown)."
+        ]],
+        ["When testing kicks in — Regime B",[
+          "Composite sample represents <strong>≤ 3 months of production</strong>.",
+          "Grab sampling every <strong>7 days</strong> from random batch selection.",
+          "Trigger to switch from A → B: cannot demonstrate uniform conditions; sensor failure; sustained out-of-band events."
+        ]],
+        ["Batch / semi-continuous reactors",[
+          "Grab sampling <strong>daily</strong> after batch homogenisation, regardless of regime."
+        ]],
+        ["Retention",[
+          "Composite samples archived with sampling datetime, batch ID, feedstock, conditions — <strong>≥ 2 years</strong>.",
+          "Auditor may request retained sample for re-analysis at any audit."
+        ]]
+      ]
+    }
+  ],
+  closed:[
+    {
+      reg:"iso",
+      title:"Isometric v1.3 — Distributed closed-kiln (treated as industrial)",
+      kv:[
+        ["Batch definition","Same as industrial — project-defined, ≤1 month."],
+        ["Distributed treatment","Isometric v1.3 does not provide a separate distributed module. Closed-kiln operations follow the same Method A/B framework."],
+        ["Samples per batch","≥3 per batch with spatial/temporal distribution."]
+      ],
+      sections:[
+        ["When testing kicks in",[
+          "Same Method A → Method B path as industrial.",
+          "All closed-kiln units operated under the same project must follow consistent sampling regime.",
+          "If kilns operate intermittently, batch ID resets after each defined batch period."
+        ]],
+        ["Practical adaptation",[
+          "For multi-site closed-kiln deployments, biochar from same feedstock/conditions across sites may be treated as one Production Process with combined sampling.",
+          "Each site's biochar tracked separately for chain-of-custody."
+        ]]
+      ]
+    },
+    {
+      reg:"rb",
+      title:"Rainbow v2.3 — Distributed closed-kiln biochar",
+      kv:[
+        ["Batch definition","Same feedstock type/mix, kiln tech type, quenching approach, T curve."],
+        ["Batch validity","<strong>≤ 6 months operating time OR ≤ 200 t (whichever first)</strong>. 5 t tolerance buffer to 205 t. Operating-time clock excludes seasonal pauses."],
+        ["Aggregation","One Production Batch can span multiple sites and kilns of the same technology type — accounting construct, not operational event."]
+      ],
+      sections:[
+        ["The Site Composite Pile (per kiln run)",[
+          "After EACH kiln run at a given site, set aside biochar sub-sample → add to <strong>Site Composite Pile</strong>.",
+          "Continuously added throughout the entire Production Batch duration.",
+          "Stored in protected, dry space."
+        ]],
+        ["Site Composite Sample (once per batch per site)",[
+          "Once batch completes (6-mo or 200 t), Kiln Supervisor mixes Site Composite Pile thoroughly.",
+          "Grind to &lt;3 mm, shovel three times, take 10 sub-samples from 10 spots, recombine, mix three times, take 10 final sub-samples from 10 spots → combined Site Composite Sample.",
+          "Records via dMRV: date, kiln ID/QR, batch ID/QR, time-stamped photos."
+        ]],
+        ["Production Batch Composite Sample (once per batch across sites)",[
+          "Combine all Site Composite Samples into one Production Batch Composite Pile.",
+          "Mix three times, 15 spots × sub-samples, recombine, mix three more times, 10 final sub-samples → <strong>Production Batch Representative Sample</strong> sent to accredited lab.",
+          "Remaining material kept as <strong>Retention Sample ≥ 2 years</strong>."
+        ]],
+        ["Per kiln run records",[
+          "Biomass moisture (&lt;20% woody, &lt;15% other, photographed handheld meter reading, ≥10 readings/run, no value &gt;25%).",
+          "Biomass type and amount (direct weighing or feedstock-specific yield ratio).",
+          "Mass or volume of fresh biochar produced.",
+          "Temperature curve from real-time sensors proving pyrolysis occurred.",
+          "Sampling record proving sub-sample added to Site Composite Pile."
+        ]]
+      ]
+    },
+    {
+      reg:"puro",
+      title:"Puro 2025 v.2 — Closed-kiln (Batch / semi-continuous processes)",
+      kv:[
+        ["Sampling cadence","<strong>Grab sampling daily</strong> regardless of regime (A or B), with batch homogenisation before grab."],
+        ["Composite duration","Regime A: ≤ 6 months. Regime B: ≤ 3 months."],
+        ["Regime classification","Regime A requires continuous T and residence-time monitoring with values within ±10% of average. Many closed-kilns default to Regime B."]
+      ],
+      sections:[
+        ["When testing kicks in",[
+          "Daily grab sample from each batch produced (combined into composite).",
+          "Composite sent for analysis at minimum 2×/yr (Regime A) or 4×/yr (Regime B) per biochar type."
+        ]],
+        ["Custom uniformity option",[
+          "CO₂ Removal Supplier may propose facility-specific definition of 'uniform conditions' beyond the ±10% T/residence-time rule — must be supported by lab analysis showing biochar properties remain consistent."
+        ]]
+      ]
+    }
+  ],
+  open:[
+    {
+      reg:"iso",
+      title:"Isometric v1.3 — Open-kiln (no separate module)",
+      kv:[
+        ["Treatment","Isometric does not provide a tailored open-kiln module. Open-kiln operators must meet full Method A/B requirements."],
+        ["Practical impact","Open-kiln operators rarely meet the durability characterization rigour (R<sub>o</sub>, residual OC) Isometric expects — most open-kiln projects route through Rainbow or Puro instead."]
+      ],
+      sections:[
+        ["When testing kicks in",[
+          "Same Method A → Method B as industrial; no relief.",
+          "Per-batch sampling required; 1 month max batch duration."
+        ]]
+      ]
+    },
+    {
+      reg:"rb",
+      title:"Rainbow v2.3 — Distributed open-kiln biochar",
+      kv:[
+        ["Batch definition","Same feedstock type/mix, kiln tech type, quenching approach, T curve across sites."],
+        ["Batch validity","≤ 6 months operating time OR ≤ 200 t; 5 t buffer."],
+        ["Methane measurement","<strong>Annual or per feedstock change</strong> — on 3 runs across 3 separate kilns of same tech, with 3 different operators."]
+      ],
+      sections:[
+        ["The Site Composite Pile (per kiln run)",[
+          "After each kiln run: small biochar sub-sample → Site Composite Pile.",
+          "Photo of sub-sampling, GPS, kiln ID/QR uploaded to dMRV."
+        ]],
+        ["When testing kicks in",[
+          "Per Production Batch (≤6 mo or ≤200 t): 1 representative sample → accredited lab for organic C, H/C<sub>org</sub>, moisture, R<sub>o</sub> (if 1,000-yr).",
+          "Per kiln run: biomass moisture (&lt;20% woody, &lt;15% other, ≥10 readings, no value &gt;25%); biomass type + amount; T curve; biochar mass or volume.",
+          "Methane test once per 12-month period on 3 representative runs.",
+          "Environmental pollutants per Production Batch composite (heavy metals, 8 EFSA PAH).",
+          "Dry bulk density: ≥1 per kiln per year (if volume-based mass measurement)."
+        ]],
+        ["Carbon mass balance for methane",[
+          "Allowed for closed systems with single chimney; uses NDIR continuous concentration + total C in vs C out.",
+          "Open-kiln allowed under volumetric flow × concentration approach via portable instrument from accredited provider."
+        ]],
+        ["Kiln Supervisor visits",[
+          "Annual on-site visit by Kiln Supervisor to each Operator — proof and findings uploaded to dMRV.",
+          "Annual operator training documented."
+        ]]
+      ]
+    },
+    {
+      reg:"puro",
+      title:"Puro 2025 v.2 — Open-kiln / artisan kiln",
+      kv:[
+        ["Eligibility","Allowed under Puro 2025 v.2 only if reactor design + continuous monitoring proves all volatile matter is combusted; otherwise default CH₄ factor not accepted and operator must measure CH₄."],
+        ["Sampling cadence","Daily grab → composite, same as batch/semi-continuous (≥4 analyses/yr typical under Regime B)."]
+      ],
+      sections:[
+        ["When testing kicks in",[
+          "Daily grab from each kiln run → composite sample.",
+          "Lab analysis ≥4×/yr per biochar type (Regime B default for open kilns)."
+        ]],
+        ["Methane requirement",[
+          "<strong>Mandatory measurement</strong> unless reactor design + continuous parameter monitoring (T, O₂) demonstrates complete combustion.",
+          "Annual stack test at minimum if measured."
+        ]]
+      ]
+    }
+  ]
+};
+
+// ─── State ─────────────────────────────
+const state = {
+  facility:"industrial",
+  location:"both",
+  tab:"overview"
+};
+
+// ─── Filter handlers ───────────────────
+document.querySelectorAll(".seg").forEach(seg=>{
+  seg.addEventListener("click",e=>{
+    const btn = e.target.closest("button");
+    if(!btn) return;
+    seg.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const filter = seg.dataset.filter;
+    const val = btn.dataset.val;
+    state[filter] = val;
+    if(filter==="facility") document.body.dataset.fac = val;
+    if(filter==="location") document.getElementById("tbl-tests").dataset.loc = val;
+    render();
+  });
+});
+
+// ─── Tab handlers ──────────────────────
+document.querySelectorAll(".tabnav button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tabnav button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".tab-pane").forEach(p=>p.classList.remove("active"));
+    document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+    state.tab = btn.dataset.tab;
+  });
+});
+
+// ─── Render functions ──────────────────
+function renderTests(){
+  const body = document.getElementById("tests-body");
+  const fac = state.facility;
+  const html = TESTS.map(t=>{
+    const isoFreq = t.iso[fac];
+    const rbFreq = t.rb[fac];
+    const puroFreq = t.puro[fac];
+    const freqCls = (type)=>"freq-"+type;
+    return `<tr>
+      <td><strong>${t.name}</strong></td>
+      <td><span class="muted">${t.method}</span></td>
+      <td class="col-usa usa"><strong>${t.usa}</strong></td>
+      <td class="col-intl intl">${t.intl}</td>
+      <td class="col-save savings">${t.save}</td>
+      <td><span class="${freqCls(t.freqType.iso)}">${labelFreq(t.freqType.iso)}</span><div class="muted" style="margin-top:6px;font-size:11.5px">${isoFreq}</div></td>
+      <td><span class="${freqCls(t.freqType.rb)}">${labelFreq(t.freqType.rb)}</span><div class="muted" style="margin-top:6px;font-size:11.5px">${rbFreq}</div></td>
+      <td><span class="${freqCls(t.freqType.puro)}">${labelFreq(t.freqType.puro)}</span><div class="muted" style="margin-top:6px;font-size:11.5px">${puroFreq}</div></td>
+    </tr>`;
+  }).join("");
+  body.innerHTML = html;
+}
+
+function labelFreq(t){
+  return {batch:"Per batch",annual:"Annual",once:"Once / period",cont:"Continuous",na:"N/A"}[t]||t;
+}
+
+function renderFreq(){
+  const body = document.getElementById("freq-body");
+  const fac = state.facility;
+  body.innerHTML = TESTS.map(t=>{
+    return `<tr>
+      <td><strong>${t.name}</strong></td>
+      <td><span class="freq-${t.freqType.iso}">${labelFreq(t.freqType.iso)}</span><div class="muted" style="margin-top:5px;font-size:12px">${t.iso[fac]}</div></td>
+      <td><span class="freq-${t.freqType.rb}">${labelFreq(t.freqType.rb)}</span><div class="muted" style="margin-top:5px;font-size:12px">${t.rb[fac]}</div></td>
+      <td><span class="freq-${t.freqType.puro}">${labelFreq(t.freqType.puro)}</span><div class="muted" style="margin-top:5px;font-size:12px">${t.puro[fac]}</div></td>
+    </tr>`;
+  }).join("");
+}
+
+function renderSampling(){
+  const grid = document.getElementById("sample-grid");
+  const cards = SAMPLING[state.facility];
+  grid.innerHTML = cards.map(c=>{
+    const kvHtml = c.kv.map(([k,v])=>`<div class="k">${k}</div><div class="v">${v}</div>`).join("");
+    const secHtml = c.sections.map(([title,items])=>{
+      const lis = items.map(i=>`<li>${i}</li>`).join("");
+      return `<h4>${title}</h4><ul>${lis}</ul>`;
+    }).join("");
+    return `<div class="sample-card">
+      <div class="sample-card-header ${c.reg}">${c.title}<span class="pill pill-${c.reg}" style="background:rgba(255,255,255,.2);color:#fff">${c.reg==="iso"?"Isometric":c.reg==="rb"?"Rainbow":"Puro"}</span></div>
+      <div class="sample-card-body">
+        <div class="kv">${kvHtml}</div>
+        ${secHtml}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ─── CEMS matrix ─────────────
+const CEMS_MATRIX = {
+  industrial:{
+    iso:{type:"yes",text:"<strong>CEMS preferred</strong> (continuous 1-min CH₄, N₂O, CO, CO₂). Alternative: annual ASTM D7036 accredited stack test. CO₂ accounted via reduction in stored carbon — non-CO₂ GHGs only in PE<sub>operations</sub>."},
+    rb:{type:"yes",text:"Industrial centralized: CEMS or annual stack test acceptable. Less prescriptive than Isometric — focus on process monitoring."},
+    puro:{type:"yes",text:"<strong>CEMS mandatory for industrial</strong> under Regime A unless reactor design proves complete VOC combustion. Otherwise annual stack test by ISO 17025 accredited tester."}
+  },
+  closed:{
+    iso:{type:"yes",text:"Same standards as industrial — no relief for closed-kiln distributed scale. Annual accredited stack test typical (CEMS uneconomic at small kiln scale)."},
+    rb:{type:"part",text:"<strong>Carbon mass balance approach explicitly permitted</strong> using portable NDIR + flow measurement on 3 representative kilns × 3 operators, once per 12-mo period. Major cost reduction vs CEMS."},
+    puro:{type:"yes",text:"Annual stack test by accredited provider (ISO 17025); or measured CH₄ via portable instruments if uniformity demonstrated."}
+  },
+  open:{
+    iso:{type:"hard",text:"<strong>Same standards apply — no open-kiln module.</strong> Practical barrier: most open-kiln operators cannot meet Isometric continuous monitoring requirements. Annual stack test minimum."},
+    rb:{type:"part",text:"<strong>Volumetric flow × gas concentration</strong> via portable instrument from accredited provider acceptable; <strong>once per 12-mo period</strong> on 3 representative kilns. Default CH₄ factor accepted only as fallback with caveats."},
+    puro:{type:"part",text:"<strong>Mandatory CH₄ measurement</strong> unless reactor design + continuous T/O₂ monitoring proves complete VOC combustion. Annual stack test minimum if measured."}
+  }
+};
+
+function renderCemsMatrix(){
+  const fac = state.facility;
+  const facLabel = {industrial:"Industrial (continuous)",closed:"Distributed closed-kiln",open:"Open-kiln (low-tech)"};
+  const m = CEMS_MATRIX[fac];
+  const cell = (d)=>{
+    const pill = d.type==="yes"?'<span class="pill pill-yes">Required</span>':d.type==="part"?'<span class="pill pill-puro">Alt. methods</span>':'<span class="pill pill-no">Strict</span>';
+    return `<td>${pill}<div style="margin-top:6px">${d.text}</div></td>`;
+  };
+  document.getElementById("cems-matrix").innerHTML = `<tr>
+    <td><strong>${facLabel[fac]}</strong></td>
+    ${cell(m.iso)}${cell(m.rb)}${cell(m.puro)}
+  </tr>`;
+}
+
+// ─── Overview cost summary ─────
+const COST_SUMMARY = {
+  industrial:{
+    usa:{iso:"~$7,400/yr",isoD:"Method B, 2 sampling events × 3 samples; annual stack test; soil + scale calibration. Add ~$760 for 1,000-yr R<sub>o</sub>.",
+         rb:"~$3,120/yr",rbD:"4 production batches × CHN + metals + 8 EFSA PAH composite analyses. Annual CH₄ test for closed system. 1,000-yr adds R<sub>o</sub> at ~$1,520.",
+         puro:"~$5,040/yr",puroD:"Regime A: 2× CHN + 2× PAH/yr; annual stack test; heavy metals 1×/yr; PCDD/PCDF amortised. Regime B doubles CHN/PAH cadence to ~$7,800/yr.",
+         ro:"~$760–$1,520/yr"},
+    intl:{iso:"~$5,200–$5,900/yr",isoD:"~$1,500–$2,200 saved by sending CHN, metals, PAH to EU labs (Measurlabs / SGS Germany). Stack test must remain local.",
+          rb:"~$2,020–$2,420/yr",rbD:"~$700–$1,100/yr saved across 4 batches; biggest impact on metals + PAH bundle.",
+          puro:"~$4,100–$4,440/yr",puroD:"~$600–$900/yr saved; smaller volume than Isometric so smaller absolute saving.",
+          ro:"$330–$380/sample (Pearson Canada / Fusinite Poland) — international only option"},
+    both:{iso:"$5,200 – $7,400/yr",isoD:"USA-only end of range vs international-routed routine tests; stack test always local.",
+          rb:"$2,020 – $3,120/yr",rbD:"4 per-batch composites; biggest variable is metals + 8 EFSA PAH routing.",
+          puro:"$4,100 – $5,040/yr",puroD:"Regime A annual cadence; ramp to Regime B (~$7,800) if uniformity not demonstrable.",
+          ro:"$330–$1,520/yr add-on (1,000-yr pathway only — Isometric or Rainbow)"}
+  },
+  closed:{
+    usa:{iso:"~$6,800/yr",isoD:"Same Method B framework as industrial; no scale relief. Annual stack test required.",
+         rb:"~$2,400/yr",rbD:"Per-batch composites with carbon mass balance for CH₄ — major saving vs CEMS. Daily moisture + per-run biomass tracking via dMRV.",
+         puro:"~$3,800/yr",puroD:"Daily grab → 4 composites/yr (Regime B); annual stack test; metals 1×/yr.",
+         ro:"~$500–$1,500/yr (rarely applicable to closed-kiln)"},
+    intl:{iso:"~$5,000/yr",isoD:"~$1,400–$2,000 saved by EU lab routing of CHN + metals + PAH.",
+          rb:"~$1,700/yr",rbD:"~$600–$900 saved on per-batch analyses.",
+          puro:"~$3,200/yr",puroD:"~$500–$700 saved across CHN + PAH + metals.",
+          ro:"$330–$380/sample international only"},
+    both:{iso:"$5,000 – $6,800/yr",isoD:"Distributed closed-kiln follows industrial framework — no Isometric relief.",
+          rb:"$1,700 – $2,400/yr",rbD:"Rainbow's distributed closed-kiln module is purpose-built for this case — biggest cost differential vs industrial.",
+          puro:"$3,200 – $3,800/yr",puroD:"Regime B typical for non-continuous; daily sampling + 4 annual composites.",
+          ro:"$330–$1,500/yr (uncommon for closed-kiln)"}
+  },
+  open:{
+    usa:{iso:"~$5,500/yr",isoD:"Isometric does not provide open-kiln relief — same Method A/B sampling rigour. Most open-kiln projects route to Rainbow/Puro.",
+         rb:"~$1,800/yr",rbD:"Carbon mass balance + portable NDIR for CH₄ (3 kilns × 1× per 12-mo). Per-batch composite analyses. Most cost-efficient option for open-kiln.",
+         puro:"~$3,200/yr",puroD:"Mandatory CH₄ measurement unless reactor design proves complete combustion. Daily grab → 4 analyses/yr.",
+         ro:"Rarely applicable — open kilns rarely meet inertinite threshold"},
+    intl:{iso:"~$4,200/yr",isoD:"~$1,300 saved with EU lab routing.",
+          rb:"~$1,300/yr",rbD:"~$500–$700 saved on routine analyses.",
+          puro:"~$2,700/yr",puroD:"~$500 saved on routine analyses.",
+          ro:"N/A (open kilns rarely qualify)"},
+    both:{iso:"$4,200 – $5,500/yr",isoD:"Open-kiln operators rarely choose Isometric — sampling burden uneconomic at small scale.",
+          rb:"$1,300 – $1,800/yr",rbD:"Rainbow's open-kiln module is purpose-built — by far the most cost-effective option for open-kiln operators.",
+          puro:"$2,700 – $3,200/yr",puroD:"Puro accepts open-kiln but with rigorous CH₄ measurement requirements.",
+          ro:"N/A"}
+  }
+};
+
+function renderOverview(){
+  const sum = COST_SUMMARY[state.facility][state.location];
+  document.getElementById("hl-iso").textContent = sum.iso;
+  document.getElementById("hl-iso-d").textContent = sum.isoD;
+  document.getElementById("hl-rb").textContent = sum.rb;
+  document.getElementById("hl-rb-d").textContent = sum.rbD;
+  document.getElementById("hl-puro").textContent = sum.puro;
+  document.getElementById("hl-puro-d").textContent = sum.puroD;
+  document.getElementById("hl-ro").textContent = sum.ro;
+}
+
+function render(){
+  renderOverview();
+  renderTests();
+  renderFreq();
+  renderSampling();
+  renderCemsMatrix();
+}
+
+render();
+</script>
+
+</body>
+</html>
